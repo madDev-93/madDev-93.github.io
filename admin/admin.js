@@ -550,15 +550,57 @@ function renderWelcome(){
   </div>`;
 }
 
+// The 2.4.8 first run (no intro, no tour; Home asks for the first meal). The measure agreed before it
+// shipped: the share of these accounts with a first meal or workout within 24 h of onboarding.
+function renderNewFirstRun(N){
+  if(!N||!N.allTime) return '';
+  const a=N.window30||{}, all=N.allTime||{}, h=N.hiddenGuests30||{}, hAll=N.hiddenGuestsAll||{};
+  const pct=(x,of)=>of?Math.round((num(x)/num(of))*100)+'%':'—';
+  if(!num(all.accounts) && !num(hAll.accounts)){
+    return `<div class="section-t">First run · 2.4.8+</div>
+    <div class="card"><div class="chart-empty">No accounts have onboarded on 2.4.8 yet — this fills in as they do.</div></div>`;
+  }
+  const acc=num(a.accounts);
+  const stages=[
+    { k:'Finished onboarding', v:acc },
+    { k:'Tapped Log your first meal', v:num(a.tappedMeal) },
+    { k:'Tapped or start (workout)', v:num(a.tappedWorkout) },
+    { k:'First meal within 24 h', v:num(a.mealIn24h) },
+    { k:'First workout within 24 h', v:num(a.workoutIn24h) },
+    { k:'Saw First meal logged', v:num(a.celebrated) },
+  ];
+  const goals=Object.entries(a.goals||{}).map(([k,v])=>({k, v:num(v), label:String(num(v))}));
+  return `<div class="section-t">First run · 2.4.8+</div>
+  <div class="card">
+    <div class="qlabel">New accounts at least a day old · last 30 days</div>
+    <div class="grid2" style="margin-top:10px">
+      <div><div class="l">First log within 24 h</div><div class="big sm">${num(a.anyIn24h)} <span class="qsub">of ${acc}</span></div>
+        <div class="qsub">${pct(a.anyIn24h,acc)} logged a meal or workout in their first day.</div></div>
+      <div><div class="l">All-time</div><div class="big sm">${num(all.anyIn24h)} <span class="qsub">of ${num(all.accounts)}</span></div>
+        <div class="qsub">${pct(all.anyIn24h,all.accounts)} since 2.4.8.</div></div>
+    </div>
+    <div style="margin-top:14px">${hbars(stages.map(st=>({k:st.k, v:st.v, label:String(st.v)})),{seq:true,empty:'Nothing yet.'})}</div>
+    <div style="margin-top:14px"><div class="l">Goal at onboarding</div>
+      <div style="margin-top:6px">${hbars(goals,{seq:true,empty:'No goals recorded yet.'})}</div></div>
+    <div class="note" style="margin-top:14px;border-top:1px solid var(--line);padding-top:10px">
+      Real users, same exclusions as every other panel. Not counted above, shown here: <b>${num(h.accounts)}</b> guests in the last 30 days
+      (${num(hAll.accounts)} all-time) that the non-people filter hides as "anonymous, no activity" — ${num(h.anyIn24h)} of them logged within 24 h.
+      A new person who leaves in the first minutes looks exactly like that. Simulators and test sessions that report themselves are left out.
+    </div>
+  </div>`;
+}
+
 function renderFirstRun(){
   const F=DATA.firstRun; if(!F||!F.window30) return '';
-  // Kettle Bill's intro + guided tour, keyed by uid on userActivity — same real-user set as
-  // every other panel (appUids: admin/internal/non-people already excluded server-side).
+  const newer=renderNewFirstRun(F.newFirstRun);
+  // Kettle Bill's intro + guided tour (accounts that onboarded before 2.4.8), keyed by uid on
+  // userActivity — same real-user set as every other panel (appUids: admin/internal/non-people
+  // already excluded server-side).
   const a=F.window30, w7=F.window7||{}, w90=F.window90||{}, all=F.allTime||{};
   const intro=a.intro||{shown:0,endReasons:{}}, tour=a.tour||{count:0,completed:0,endReasons:{},sources:{},dropOff:[]};
   if(!num(intro.shown) && !num(tour.count)){
-    return `<div class="section-t">First run</div>
-    <div class="card"><div class="chart-empty">No first-run telemetry yet (last 30 days) — it fills in as Kettle Bill's intro and guided tour report back from the field.</div></div>`;
+    return newer+`<div class="section-t">First run · before 2.4.8</div>
+    <div class="card"><div class="chart-empty">No intro or tour telemetry in the last 30 days — accounts from 2.4.8 on get no intro or tour.</div></div>`;
   }
   const shown=num(intro.shown)||1;
   const introStages=[
@@ -580,7 +622,7 @@ function renderFirstRun(){
   const dropOff=(tour.dropOff||[]).map(x=>({k:x.stepId, v:num(x.endedHere),
     label:`${num(x.endedHere)}${x.avgStepIndex!=null?' · avg step '+x.avgStepIndex:''}`}));
 
-  return `<div class="section-t">First run</div>
+  return newer+`<div class="section-t">First run · before 2.4.8</div>
   <div class="card">
     <div class="qlabel">Kettle Bill's intro · last 30 days</div>
     <div class="funnel" style="margin-top:10px">
