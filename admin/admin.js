@@ -8,7 +8,7 @@
 //
 // Reloads at most once per tab (sessionStorage guard) — a mismatch that survives the
 // reload means the HTML itself is cached, and looping on it would spin forever.
-const BUILD = '20261005a';
+const BUILD = '20261230ci';
 (async () => {
   try {
     // Guard on the build we are RUNNING, not the one we are moving to. Storing the
@@ -26,7 +26,7 @@ const BUILD = '20261005a';
   } catch { /* offline or blocked — never block the console on a freshness check */ }
 })();
 
-// Qwota Admin Console
+// Cast Iron Admin Console
 const firebaseConfig = {
   apiKey: "AIzaSyCG01Gi5u4IA5nvbLYaQjbX5bO3zy2pJ1E",
   authDomain: "qwota-ai-coach.firebaseapp.com",
@@ -81,7 +81,7 @@ function engagementClaim(row){
     return `${w} workout${w===1?'':'s'} (client can't yet say how many were Apple Health imports)`;
   }
   const inApp=num(row.loggedInApp), imp=num(row.importedWorkouts), days=num(row.activeDays);
-  let s=`${inApp} workout${inApp===1?'':'s'} logged in Qwota across ${days} active day${days===1?'':'s'}`;
+  let s=`${inApp} workout${inApp===1?'':'s'} logged in Cast Iron across ${days} active day${days===1?'':'s'}`;
   if(imp>0) s+=`, plus ${imp} imported from Apple Health`;
   return s;
 }
@@ -917,7 +917,7 @@ async function loadHealthExtras(){
     const b=$('auditbox'); if(b) b.innerHTML=renderAudit(AUDIT); }
 }
 
-// Every notification Qwota can send, written for someone deciding whether it is working.
+// Every notification Cast Iron can send, written for someone deciding whether it is working.
 //
 // The daily summary spent months reaching 2 accounts out of 21 — its query asked for
 // isPro == true and reverse-trial users never have that field written — and nothing on this
@@ -1004,7 +1004,7 @@ function renderNotifications(){
     <div class="qsub" style="margin-top:8px">
       <b>Opted in</b> is how many people asked for it. <b>Can receive</b> is how many will
       actually get it once every gate is applied — entitlement, a working push token, the
-      lot. When the second is lower than the first, someone said yes and Qwota is not
+      lot. When the second is lower than the first, someone said yes and Cast Iron is not
       delivering.${dead.length?' A channel reaching <b>nobody</b> is either switched off or gated on something no one satisfies.':''}
     </div>
   </div>
@@ -1051,7 +1051,7 @@ function renderNotifications(){
     </table>
     <div class="qsub d" style="margin-top:10px">
       The app schedules these itself, so there is no reach or delivery figure to report —
-      not zero, unknown. They are listed so this page answers "what does Qwota send?" in full.
+      not zero, unknown. They are listed so this page answers "what does Cast Iron send?" in full.
     </div>
   </div>`;
 }
@@ -1200,12 +1200,12 @@ function rowSignal(u){
     const imp=num(u.importedWorkouts);
     // Trained, but the client's own numbers can't say how much. Don't call them untrained.
     if(u.authoredInApp===true){
-      return [t, 'trained in Qwota · count unavailable until the app updates'].filter(Boolean).join(' · ');
+      return [t, 'trained in Cast Iron · count unavailable until the app updates'].filter(Boolean).join(' · ');
     }
     const none = u.type==='guest' ? 'no activity' : 'never trained';
     return [t, imp>0 ? `${none} · ${imp} Health import${imp===1?'':'s'} only` : none].filter(Boolean).join(' · ');
   }
-  const bits=[w+' workout'+(w===1?'':'s')+(u.loggedInApp!=null?' in Qwota':'')];
+  const bits=[w+' workout'+(w===1?'':'s')+(u.loggedInApp!=null?' in Cast Iron':'')];
   if(t) bits.unshift(t);
   if(num(u.adherence)) bits.push(num(u.adherence)+'% adherence');
   else if(num(u.streak)) bits.push(num(u.streak)+'-day streak');

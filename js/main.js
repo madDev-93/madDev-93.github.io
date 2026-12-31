@@ -1,5 +1,5 @@
 /**
- * Qwota Website - Main JavaScript
+ * Cast Iron Website - Main JavaScript
  * Handles theme toggle, animations, and interactions
  */
 

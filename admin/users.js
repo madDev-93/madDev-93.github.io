@@ -320,11 +320,11 @@ function tabOverview(r, prof){
   if(tour) ev.push({at:null, t:'Guided tour', s:`${(tour.stepsShown||[]).length} of ${num(tour.total)} steps · ${nice(tour.endReason||'unknown')}${tour.lastStepID?' · last: '+esc(tour.lastStepID):''}`, ok:tour.endReason==='completed'});
   const fw=installsOf(prof).map(i=>i.firstWorkoutAt).filter(Boolean).sort()[0];
   const fm=installsOf(prof).map(i=>i.firstMealAt).filter(Boolean).sort()[0];
-  if(fw) ev.push({at:fw, t:'First workout logged in Qwota'});
+  if(fw) ev.push({at:fw, t:'First workout logged in Cast Iron'});
   else if(act.lastWorkoutAt){
     // lastWorkoutAt counts Apple Health imports too, so say what's actually on record.
     const inApp=r.loggedInApp, imp=r.importedWorkouts;
-    const what = inApp!=null ? `${num(inApp)} logged in Qwota${imp?` · ${num(imp)} from Apple Health`:''}` : 'count by source unknown on this app version';
+    const what = inApp!=null ? `${num(inApp)} logged in Cast Iron${imp?` · ${num(imp)} from Apple Health`:''}` : 'count by source unknown on this app version';
     ev.push({at:null, t:'Workouts on record', s:`${what} · latest ${ago(act.lastWorkoutAt)} · first date needs app ${NEEDS_APP}`, ok: inApp==null?undefined:num(inApp)>0});
   }
   if(fm) ev.push({at:fm, t:'First meal logged'}); else if(act.lastMealAt) ev.push({at:null, t:'Has logged meals', s:'last '+ago(act.lastMealAt)});
@@ -495,7 +495,7 @@ function tabAccount(r, prof){
     ['Come-back nudges', sup.reEngagementEnabled?'on':'off'],
     ['Reminders', reach.reminders!=null?String(num(reach.reminders)):D],
     ['Apple Health integration', yn(reach.healthIntegration)],
-    ['Apple Watch', reach.watchPaired===true?(reach.watchAppInstalled===true?'paired · Qwota installed':reach.watchAppInstalled===false?'paired · app not installed':'paired'):reach.watchPaired===false?'none':D],
+    ['Apple Watch', reach.watchPaired===true?(reach.watchAppInstalled===true?'paired · Cast Iron installed':reach.watchAppInstalled===false?'paired · app not installed':'paired'):reach.watchPaired===false?'none':D],
   ]);
   const device=kvs([
     ['App', r.appVersion?esc(r.appVersion)+(r.buildNumber?' ('+esc(r.buildNumber)+')':''):D],
